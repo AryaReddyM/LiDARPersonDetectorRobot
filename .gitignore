@@ -6,9 +6,10 @@
 ROS2/build/
 ROS2/install/
 ROS2/log/
-# Detection (Python, runs on laptop)
-Detection/.venv/
-Detection/checkpoints/
-Detection/data/
+research/.venv/
+research/checkpoints/
+research/data/
 __pycache__/
 Firmware/build/
+.pytest_cache/
+ROS2/src/sllidar_ros2/

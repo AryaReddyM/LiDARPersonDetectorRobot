@@ -35,7 +35,7 @@ public:
     tfBroadcaster = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
     timer = this->create_wall_timer(10ms, std::bind(&ESPComms::Tick, this));
 
-    fd = openSerial("/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0");
+    fd = OpenSerial("/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0");
   }
 
   ~ESPComms() {
@@ -85,7 +85,7 @@ private:
     write(fd, line.data(), line.size());
   }
 
-  int openSerial(const std::string& path) {
+  int OpenSerial(const std::string& path) {
     int fd = ::open(path.c_str(), O_RDWR | O_NOCTTY);
     if (fd < 0) {
       throw std::runtime_error("open " + path + ": " + std::strerror(errno));
@@ -247,4 +247,3 @@ int main(int argc, char ** argv) {
   rclcpp::shutdown();
   return 0;
 }
-
