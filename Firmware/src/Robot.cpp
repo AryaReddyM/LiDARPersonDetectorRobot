@@ -49,7 +49,7 @@ void handleLine(const String& line) {
     int speedR = constrain((int)(right / MAX_WHEEL_SPEED * 255), -255, 255);
 
     motorL.setSpeed(speedL);
-    motorR.setSpeed(speedR);
+    motorR.setSpeed(-speedR);
     lastVTime = millis();
   }
 }
@@ -88,7 +88,7 @@ void loop() {
     lastJoySend = millis();
  
     float leftY = -(gamepad->axisY()  / 512.0f);
-    float rightX = (gamepad->axisRX() / 512.0f);
+    float rightX = -(gamepad->axisRX() / 512.0f);
  
     Serial.print("J ");
     Serial.print(leftY, 3);
@@ -112,6 +112,3 @@ void loop() {
     motorR.setSpeed(0);
   }
 }
-
-// L = 0 - 471
-// R = 
