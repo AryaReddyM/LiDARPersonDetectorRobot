@@ -13,3 +13,4 @@ __pycache__/
 Firmware/build/
 .pytest_cache/
 ROS2/src/sllidar_ros2/
+*.3mf
