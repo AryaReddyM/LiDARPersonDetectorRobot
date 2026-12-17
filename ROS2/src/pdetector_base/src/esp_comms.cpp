@@ -10,6 +10,7 @@
 #include <string>
 #include <thread>
 #include <poll.h>
+#include <sys/ioctl.h>
 #include "geometry_msgs/msg/twist.hpp"
 #include "sensor_msgs/msg/joy.hpp"
 #include "nav_msgs/msg/odometry.hpp"
@@ -109,6 +110,13 @@ private:
       throw std::runtime_error(std::string("tcsetattr: ") + std::strerror(errno));
     }
 
+    int dtr = TIOCM_DTR;
+    int rts = TIOCM_RTS;
+    ioctl(fd, TIOCMBIC, &dtr);
+    ioctl(fd, TIOCMBIS, &rts);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    ioctl(fd, TIOCMBIC, &rts);
+
     std::this_thread::sleep_for(std::chrono::seconds(2));
     tcflush(fd, TCIOFLUSH);
 
@@ -142,6 +150,11 @@ private:
   }
 
   void HandleEncoders(long left, long right, unsigned long ms) {
+    if (haveEncoders && ms < lastMs) {
+      RCLCPP_WARN(this->get_logger(), "ESP32 reset detected");
+      haveEncoders = false;
+    }
+
     if (!haveEncoders) {
       lastLeft = left;
       lastRight = right;
@@ -161,11 +174,6 @@ private:
     RCLCPP_INFO_THROTTLE(this->get_logger(), *this->get_clock(), 500,
                    "L %ld R %ld", left, right);
 
-    if (ticksPerRev <= 0.0) {
-      RCLCPP_WARN_THROTTLE(this->get_logger(), *this->get_clock(), 5000,
-                     "ticks_per_rev not set, odometry disabled");
-      return;
-    }
     if (dt <= 0.0) return;
 
     double metersPerTick = 2.0 * M_PI * wheelRadius / ticksPerRev;

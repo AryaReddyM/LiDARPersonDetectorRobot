@@ -17,6 +17,7 @@
 #define LEFT_ENCODER_B 33
 #define RIGHT_ENCODER_A 25
 #define RIGHT_ENCODER_B 26
+#define ENCODER_FILTER 1023
 
 CytronMD motorL(PWM_DIR, PWM1, DIR1);
 CytronMD motorR(PWM_DIR, PWM2, DIR2);
@@ -49,7 +50,7 @@ void handleLine(const String& line) {
     int speedR = constrain((int)(right / MAX_WHEEL_SPEED * 255), -255, 255);
 
     motorL.setSpeed(speedL);
-    motorR.setSpeed(speedR);
+    motorR.setSpeed(-speedR);
     lastVTime = millis();
   }
 }
@@ -62,8 +63,11 @@ void setup() {
 
   ESP32Encoder::useInternalWeakPullResistors = puType::up;
 
-  leftEncoder.attachSingleEdge(LEFT_ENCODER_A, LEFT_ENCODER_B);
-  rightEncoder.attachSingleEdge(RIGHT_ENCODER_A, RIGHT_ENCODER_B);
+  leftEncoder.attachFullQuad(LEFT_ENCODER_A, LEFT_ENCODER_B);
+  rightEncoder.attachFullQuad(RIGHT_ENCODER_A, RIGHT_ENCODER_B);
+
+  leftEncoder.setFilter(ENCODER_FILTER);
+  rightEncoder.setFilter(ENCODER_FILTER);
 
   leftEncoder.clearCount();
   rightEncoder.clearCount();
@@ -88,7 +92,7 @@ void loop() {
     lastJoySend = millis();
  
     float leftY = -(gamepad->axisY()  / 512.0f);
-    float rightX = (gamepad->axisRX() / 512.0f);
+    float rightX = -(gamepad->axisRX() / 512.0f);
  
     Serial.print("J ");
     Serial.print(leftY, 3);
@@ -100,9 +104,9 @@ void loop() {
     lastEncoderSend = millis();
 
     Serial.print("E ");
-    Serial.print(-leftEncoder.getCount());
+    Serial.print(leftEncoder.getCount());
     Serial.print(" ");
-    Serial.print(rightEncoder.getCount());
+    Serial.print(-rightEncoder.getCount());
     Serial.print(" ");
     Serial.println(millis());
   }
@@ -112,6 +116,3 @@ void loop() {
     motorR.setSpeed(0);
   }
 }
-
-// L = 0 - 471
-// R = 
