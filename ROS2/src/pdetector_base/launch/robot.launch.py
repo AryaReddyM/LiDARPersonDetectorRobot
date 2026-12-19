@@ -3,8 +3,8 @@ from launch_ros.actions import Node
 
 LIDAR_PORT = '/dev/serial/by-id/usb-Silicon_Labs_CP2102N_USB_to_UART_Bridge_Controller_ea430dbbad31f111a5838c5f30d20014-if00-port0'
 LIDAR_BAUDRATE = 460800
-LASER_X = '0.078566'
-LASER_Z = '0.275'
+LASER_X = '0.1'
+LASER_Z = '0.350508'
 LASER_YAW = '0.0'
 
 def generate_launch_description():
