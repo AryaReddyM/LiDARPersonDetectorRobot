@@ -49,8 +49,8 @@ void handleLine(const String& line) {
     int speedL = constrain((int)(left  / MAX_WHEEL_SPEED * 255), -255, 255);
     int speedR = constrain((int)(right / MAX_WHEEL_SPEED * 255), -255, 255);
 
-    motorL.setSpeed(speedL);
-    motorR.setSpeed(-speedR);
+    motorR.setSpeed(speedL);
+    motorL.setSpeed(-speedR);
     lastVTime = millis();
   }
 }
